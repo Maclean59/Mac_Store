@@ -1,4 +1,4 @@
-const CACHE = 'macstore-v2';
+const CACHE = 'mStore GH-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 
