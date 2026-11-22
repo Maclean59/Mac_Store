@@ -6,14 +6,65 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Macstore</title>
+    <title>mStore GH</title>
     <meta name="theme-color" content="#f68b1e" />
+    <script>
+      (function () {
+        var KEY = "mstore_theme";
+        function saved() {
+          try {
+            return localStorage.getItem(KEY);
+          } catch (e) {
+            return null;
+          }
+        }
+        function sysDark() {
+          return !!(
+            window.matchMedia &&
+            matchMedia("(prefers-color-scheme: dark)").matches
+          );
+        }
+        function apply(t) {
+          document.documentElement.setAttribute("data-theme", t);
+          var b = document.getElementById("themeBtn");
+          if (b) {
+            b.textContent = t === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19";
+            b.setAttribute(
+              "aria-label",
+              t === "dark" ? "Switch to light mode" : "Switch to dark mode",
+            );
+          }
+        }
+        window.toggleTheme = function () {
+          var n =
+            document.documentElement.getAttribute("data-theme") === "dark"
+              ? "light"
+              : "dark";
+          try {
+            localStorage.setItem(KEY, n);
+          } catch (e) {}
+          apply(n);
+        };
+        apply(saved() || (sysDark() ? "dark" : "light"));
+        document.addEventListener("DOMContentLoaded", function () {
+          apply(document.documentElement.getAttribute("data-theme"));
+        });
+        if (window.matchMedia) {
+          var mq = matchMedia("(prefers-color-scheme: dark)");
+          var h = function (e) {
+            if (!saved()) apply(e.matches ? "dark" : "light");
+          };
+          if (mq.addEventListener) mq.addEventListener("change", h);
+          else if (mq.addListener) mq.addListener(h);
+        }
+      })();
+    </script>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Macstore" />
+    <meta name="apple-mobile-web-app-title" content="mStore GH" />
     <style>
       :root {
         --or: #f68b1e;
@@ -902,17 +953,136 @@
           transition: none !important;
         }
       }
+
+      /* DARK MODE */
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #ececf0;
+        --mut: #a2a2ab;
+        --bg: #121214;
+      }
+      html[data-theme="dark"] .cat i,
+      html[data-theme="dark"] .sec,
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] .box,
+      html[data-theme="dark"] .mine,
+      html[data-theme="dark"] .stat,
+      html[data-theme="dark"] .lnk,
+      html[data-theme="dark"] .rv,
+      html[data-theme="dark"] nav,
+      html[data-theme="dark"] .fv,
+      html[data-theme="dark"] .qk button,
+      html[data-theme="dark"] .pn {
+        background: #1e1e22;
+      }
+      html[data-theme="dark"] input,
+      html[data-theme="dark"] select,
+      html[data-theme="dark"] textarea {
+        background: #26262b;
+        color: var(--ink);
+        border-color: #3c3c43;
+      }
+      html[data-theme="dark"] input::placeholder,
+      html[data-theme="dark"] textarea::placeholder {
+        color: #8a8a93;
+      }
+      html[data-theme="dark"] button.sv {
+        background: #26262b;
+        border-color: #3c3c43;
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .card img,
+      html[data-theme="dark"] .ph,
+      html[data-theme="dark"] .gal img.big {
+        background: #2a2a2f;
+      }
+      html[data-theme="dark"] .chip {
+        background: #2e2e34;
+      }
+      html[data-theme="dark"] table.dt td {
+        border-bottom-color: #34343a;
+      }
+      html[data-theme="dark"] .open {
+        border-color: #4a4a52;
+      }
+      html[data-theme="dark"] .sk {
+        background: linear-gradient(
+          90deg,
+          #26262b 25%,
+          #323238 50%,
+          #26262b 75%
+        );
+        background-size: 200% 100%;
+      }
+      html[data-theme="dark"] nav {
+        box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.5);
+      }
+      html[data-theme="dark"] .card {
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      }
+      html[data-theme="dark"] .pn button {
+        background: #2a2a2f;
+      }
+      html[data-theme="dark"] nav button.on b,
+      html[data-theme="dark"] .pn button.on,
+      html[data-theme="dark"] .code,
+      html[data-theme="dark"] .route,
+      html[data-theme="dark"] .inv,
+      html[data-theme="dark"] .pillb {
+        background: #3a2a18;
+      }
+      html[data-theme="dark"] .fi {
+        background: #3a2418;
+      }
+      html[data-theme="dark"] .route,
+      html[data-theme="dark"] .inv,
+      html[data-theme="dark"] .pillb {
+        color: #ffc78f;
+      }
+      html[data-theme="dark"] .price,
+      html[data-theme="dark"] .cat.on,
+      html[data-theme="dark"] nav button.fd.on {
+        color: #ffa94d;
+      }
+      html[data-theme="dark"] .ov {
+        background: rgba(0, 0, 0, 0.6);
+      }
+
+      /* Dark mode switch in the header */
+      #themeBtn {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+      }
+      #themeBtn:active {
+        background: rgba(255, 255, 255, 0.4);
+      }
     </style>
   </head>
   <body>
     <header>
-      <div class="logo" onclick="go('home')">Macstore</div>
+      <div class="logo" onclick="go('home')">mStore GH</div>
       <input
         id="q"
         type="search"
         placeholder="Search products"
         aria-label="Search products"
       />
+      <button
+        id="themeBtn"
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Switch to dark mode"
+      >
+        🌙
+      </button>
     </header>
     <main id="app"></main>
     <nav id="tabs"></nav>
@@ -983,7 +1153,7 @@
       };
       const card = (
         p,
-      ) => `<div class="card"><div onclick="shopPage('${p.seller_id}')" style="cursor:pointer;padding:8px 10px 4px;font-weight:700;font-size:13px;color:#e8890c">🏪 ${esc(p.shop_name || "Macstore")}</div><div onclick="item('${p.id}')" style="cursor:pointer">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : '<div class="ph">🛍️</div>'}</div>
+      ) => `<div class="card"><div onclick="shopPage('${p.seller_id}')" style="cursor:pointer;padding:8px 10px 4px;font-weight:700;font-size:13px;color:#e8890c">🏪 ${esc(p.shop_name || "mStore GH")}</div><div onclick="item('${p.id}')" style="cursor:pointer">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : '<div class="ph">🛍️</div>'}</div>
  <div class="b"><h3 onclick="item('${p.id}')" style="cursor:pointer">${esc(p.title)}</h3>${badge(p)}${p.boosted_until && new Date(p.boosted_until) > new Date() ? '<span class="chip" style="background:#7c3aed;color:#fff">Featured</span>' : ""}<div class="chips">${chips(p.details)}</div><div class="price">${money(p.price)}</div>
  <div class="row"><button class="act sv" data-sv="${p.id}" aria-label="Save or unsave" onclick="save('${p.id}')">${heart(p.id)}</button><button class="act" onclick="item('${p.id}')">View</button></div></div></div>`;
       const PSEL =
@@ -1179,7 +1349,7 @@
         if (user && PART.food) more.push(["vendor", "🍲", "Vendor orders"]);
         if (user && PART.rider) more.push(["rider", "🛵", "Rider home"]);
         if (!PART.any && (!role || role === "buyer"))
-          more.push(["work", "🤝", "Work with Macstore"]);
+          more.push(["work", "🤝", "Work with mStore GH"]);
         if (role === "admin") more.push(["admin", "🛡️", "Admin"]);
         MORE = more;
         t.push(["more", "⋯", "More"]);
@@ -1318,7 +1488,7 @@
           return;
         }
         alert(
-          "To put Macstore on your home screen:\n\niPhone (Safari): tap the Share button, then Add to Home Screen.\n\nAndroid (Chrome): tap the ⋮ menu, then Install app or Add to Home screen.",
+          "To put mStore GH on your home screen:\n\niPhone (Safari): tap the Share button, then Add to Home Screen.\n\nAndroid (Chrome): tap the ⋮ menu, then Install app or Add to Home screen.",
         );
       }
       if ("serviceWorker" in navigator)
@@ -1357,7 +1527,7 @@
         box.innerHTML = `<div class="sec" style="margin-bottom:10px"><h2>What buyers say</h2><div class="rvs">${data
           .map(
             (r) =>
-              `<div class="rv">${r.rating ? `<div class="st">${stars(r.rating)}</div>` : ""}<p>${esc(r.message)}</p><small>${esc(r.name || "Macstore buyer")}</small></div>`,
+              `<div class="rv">${r.rating ? `<div class="st">${stars(r.rating)}</div>` : ""}<p>${esc(r.message)}</p><small>${esc(r.name || "mStore GH buyer")}</small></div>`,
           )
           .join("")}</div></div>`;
       }
@@ -1489,7 +1659,7 @@
    <button class="act sv" style="flex:none;width:auto;justify-self:start" onclick="back()">← Back</button>
    <div class="gal">${imgs[0] ? `<img id="big" class="big" src="${esc(imgs[0])}" alt="${esc(p.title)}">` : '<div class="ph" style="aspect-ratio:1;border-radius:10px">🛍️</div>'}
    ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((u) => `<img src="${esc(u)}" alt="" onclick="$('big').src=this.src">`).join("")}</div>` : ""}</div>
-   <div onclick="shopPage('${p.seller_id}')" style="cursor:pointer;font-weight:700;color:#e8890c">🏪 ${esc(p.shop_name || "Macstore")}</div><h2>${esc(p.title)}</h2><div class="price" style="font-size:22px">${money(p.price)}</div>${badge(p)}${bulkInfo}
+   <div onclick="shopPage('${p.seller_id}')" style="cursor:pointer;font-weight:700;color:#e8890c">🏪 ${esc(p.shop_name || "mStore GH")}</div><h2>${esc(p.title)}</h2><div class="price" style="font-size:22px">${money(p.price)}</div>${badge(p)}${bulkInfo}
    ${p.description ? `<p style="white-space:pre-wrap;margin:0">${esc(p.description)}</p>` : ""}
    ${det.length ? `<table class="dt">${det.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>` : ""}
    ${p.category ? `<small style="color:var(--mut)">Category: ${esc(p.category)}</small>` : ""}
@@ -1539,7 +1709,7 @@
         alert(
           error
             ? error.message
-            : "Thank you. The Macstore admin will look into it.",
+            : "Thank you. The mStore GH admin will look into it.",
         );
       }
       let GUEST_EMAIL = "";
@@ -1558,7 +1728,7 @@
               .then(({ error }) => {
                 if (error)
                   alert(
-                    "We got your payment but could not confirm it yet. Send Macstore this reference: " +
+                    "We got your payment but could not confirm it yet. Send mStore GH this reference: " +
                       r.reference,
                   );
                 else done();
@@ -1827,7 +1997,7 @@
           (s.data || [])
             .map(
               (x) =>
-                `<div class="mine"><span>${esc(x.title)} · ${esc(x.shop_name || "Macstore")}<small>From ${esc(x.origin_country || "abroad")}${x.expected_arrival ? " · arrives about " + dt(x.expected_arrival) : ""}<br>${x.joined} of ${x.target_qty} joined · closes ${dt(x.closes_at)}<span style="display:block;height:6px;background:#e5e5ea;border-radius:3px;margin-top:4px"><span style="display:block;height:6px;width:${Math.min(100, Math.round((x.joined / x.target_qty) * 100))}%;background:#00a651;border-radius:3px"></span></span></small></span><button class="act g" onclick="JOIN='${x.id}';item('${x.product_id}')">Join</button></div>`,
+                `<div class="mine"><span>${esc(x.title)} · ${esc(x.shop_name || "mStore GH")}<small>From ${esc(x.origin_country || "abroad")}${x.expected_arrival ? " · arrives about " + dt(x.expected_arrival) : ""}<br>${x.joined} of ${x.target_qty} joined · closes ${dt(x.closes_at)}<span style="display:block;height:6px;background:#e5e5ea;border-radius:3px;margin-top:4px"><span style="display:block;height:6px;width:${Math.min(100, Math.round((x.joined / x.target_qty) * 100))}%;background:#00a651;border-radius:3px"></span></span></small></span><button class="act g" onclick="JOIN='${x.id}';item('${x.product_id}')">Join</button></div>`,
             )
             .join("") ||
           '<div class="route"><b>🌍 ✈️ 📍 Next shipment is on the way</b><br>No open shipments right now. Check back soon.</div>';
@@ -1863,7 +2033,7 @@
           sb.rpc("seller_stats", { sid }),
         ]);
         const x = (r.data && r.data[0]) || {},
-          name = (p.data && p.data[0]?.shop_name) || "Macstore shop";
+          name = (p.data && p.data[0]?.shop_name) || "mStore GH shop";
         app.innerHTML = `<div class="box" style="max-width:none"><button class="act sv" style="flex:none;width:auto;justify-self:start" onclick="back()">← Back</button><h2>🏪 ${esc(name)} ${x.verified ? '<span class="chip" style="background:#00a651;color:#fff">✓ Verified seller</span>' : ""}</h2><p style="margin:0;color:var(--mut)">${x.rating_count ? stars(Math.round(x.avg_stars)) + " " + Number(x.avg_stars).toFixed(1) + " (" + x.rating_count + " ratings)" : "No ratings yet"} · ${x.total ? Math.round((x.delivered / x.total) * 100) + "% of orders delivered" : "New seller"}</p><button class="act sv" style="flex:none;width:100%" onclick="copyShop('${sid}')">🔗 Copy shop link</button></div><div class="sec"><div class="grid">${(p.data || []).map(card).join("") || '<div class="empty">No items yet.</div>'}</div></div>`;
       }
       function copyShop(sid) {
@@ -2098,7 +2268,7 @@
               ? `<div><small style="color:var(--mut)">Your promoter code</small><div class="code">${esc(profile.promo_code || "Generating…")}</div></div>`
               : "";
           app.innerHTML = `<div class="box"><h2>Hi ${esc(profile?.full_name || "there")}</h2><p style="margin:0">${esc(user.email)} · ${esc(profile?.role || "buyer")}</p>${promo}${profile?.role === "buyer" ? `<a class="lnk" style="background:var(--or);color:#fff" href="seller-signup.html">Apply to sell</a><button class="act g" onclick="becomePromoter()">Become a promoter</button>` : ""}${standalone() ? "" : '<button class="act sv" style="flex:none;width:100%" onclick="installApp()">📲 Install the app</button>'}<button class="act r" onclick="logout()">Log out</button></div>
-   <div class="box"><h2>Share your review</h2><p style="margin:0;color:var(--mut)">Tell us about your experience. Only the Macstore team can read it.</p>
+   <div class="box"><h2>Share your review</h2><p style="margin:0;color:var(--mut)">Tell us about your experience. Only the mStore GH team can read it.</p>
    <select id="rr"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option><option value="3">★★★ Okay</option><option value="2">★★ Poor</option><option value="1">★ Bad</option></select>
    <textarea id="rm" rows="3" placeholder="Write your review or feedback"></textarea>
    <button class="act g" onclick="sendReview()">Send review</button><div id="rmsg" class="msg"></div></div>`;
@@ -2229,7 +2399,7 @@
           wa = (w.data?.value || "").replace(/\D/g, "").replace(/^0/, "233");
         app.insertAdjacentHTML(
           "beforeend",
-          `<div class="box"><h2>Where should we pay you?</h2><p style="margin:0;color:var(--mut)">Only you and the Macstore admin can see this.</p><input id="pn" type="tel" placeholder="MoMo number" value="${esc(v.momo_number || "")}"><select id="pk">${["MTN", "Telecel", "AirtelTigo"].map((n) => `<option ${n === v.network ? "selected" : ""}>${n}</option>`).join("")}</select><input id="pa" placeholder="Name on the MoMo account" value="${esc(v.account_name || "")}"><button class="act g" onclick="savePayout()">Save payout details</button><div id="pm" class="msg"></div></div>${wa ? `<a class="lnk" style="background:#25d366;color:#fff" href="https://wa.me/${wa}" target="_blank" rel="noopener">💬 Chat with the admin on WhatsApp</a>` : ""}`,
+          `<div class="box"><h2>Where should we pay you?</h2><p style="margin:0;color:var(--mut)">Only you and the mStore GH admin can see this.</p><input id="pn" type="tel" placeholder="MoMo number" value="${esc(v.momo_number || "")}"><select id="pk">${["MTN", "Telecel", "AirtelTigo"].map((n) => `<option ${n === v.network ? "selected" : ""}>${n}</option>`).join("")}</select><input id="pa" placeholder="Name on the MoMo account" value="${esc(v.account_name || "")}"><button class="act g" onclick="savePayout()">Save payout details</button><div id="pm" class="msg"></div></div>${wa ? `<a class="lnk" style="background:#25d366;color:#fff" href="https://wa.me/${wa}" target="_blank" rel="noopener">💬 Chat with the admin on WhatsApp</a>` : ""}`,
         );
       }
       async function savePayout() {
@@ -2276,7 +2446,7 @@
         $("rm").value = "";
         m.className = "msg ok";
         m.textContent =
-          "✓ Thank you! Your review was sent to the Macstore team.";
+          "✓ Thank you! Your review was sent to the mStore GH team.";
       }
       async function logout() {
         await sb.auth.signOut();
@@ -3310,7 +3480,7 @@
           if (!r.error) ({ data: sub } = await getSub());
         }
         if (!sub) {
-          pl.innerHTML = `<div class="box" style="max-width:none"><h2>Become a Macstore promoter</h2><p>Share products with your own link and earn the seller’s commission on every sale. Your first month is free, then GH₵ ${PROMO_PRICE} a month.</p><button class="act g" onclick="startPlan('promoter')">Start free month</button></div>`;
+          pl.innerHTML = `<div class="box" style="max-width:none"><h2>Become a mStore GH promoter</h2><p>Share products with your own link and earn the seller’s commission on every sale. Your first month is free, then GH₵ ${PROMO_PRICE} a month.</p><button class="act g" onclick="startPlan('promoter')">Start free month</button></div>`;
           return;
         }
         const end = new Date(sub.current_period_end),
@@ -3481,14 +3651,14 @@
       }
       function work() {
         app.innerHTML =
-          '<div class="shd"><h1>🤝 Work with Macstore</h1><p>Pick how you want to earn.</p></div><div class="sec">' +
+          '<div class="shd"><h1>🤝 Work with mStore GH</h1><p>Pick how you want to earn.</p></div><div class="sec">' +
           '<div class="mine"><span>Become a seller<small>List your products. First month free.</small></span><button class="act g" style="flex:none;width:auto" onclick="location.href=\'seller-signup.html\'">Start</button></div>' +
           '<div class="mine"><span>Become a promoter<small>Share products and earn commission.</small></span><button class="act g" style="flex:none;width:auto" onclick="becomePromoter()">Join</button></div>' +
           '<div class="mine"><span>Food vendor, rider or driver<small>Koforidua only for now.</small></span><button class="act g" style="flex:none;width:auto" onclick="go(\'partner\')">Apply</button></div></div>';
       }
       function partner() {
         if (!need()) return;
-        app.innerHTML = `<div class="box"><h2>🤝 Join Macstore</h2><p style="margin:0;color:var(--mut)">For food vendors, motorbike riders, and taxi drivers in Koforidua. We review every application.</p>
+        app.innerHTML = `<div class="box"><h2>🤝 Join mStore GH</h2><p style="margin:0;color:var(--mut)">For food vendors, motorbike riders, and taxi drivers in Koforidua. We review every application.</p>
         <select id="pk" onchange="$('pf1').style.display=this.value==='food'?'grid':'none'"><option value="food">Food vendor</option><option value="rider">Motorbike rider</option><option value="driver">Taxi driver</option></select>
         <input id="pn" placeholder="Shop name or your full name"><input id="pp" type="tel" placeholder="Phone number">
         <input value="Koforidua" disabled aria-label="Town"><select id="pa"><option value="campus">Around campus</option><option value="town">Koforidua town</option></select><input id="pr" placeholder="Area, like Near main gate">
