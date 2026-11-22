@@ -1,6 +1,6 @@
 {
-  "name": "Macstore",
-  "short_name": "Macstore",
+  "name": "mStore GH",
+  "short_name": "mStore GH",
   "description": "Shop from sellers across Ghana",
   "start_url": "./index.html",
   "scope": "./",
