@@ -527,6 +527,17 @@
       header .logo {
         flex: none;
       }
+      header .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo-img {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: block;
+      }
       #q {
         min-width: 0;
         width: 100%;
@@ -1068,7 +1079,9 @@
   </head>
   <body>
     <header>
-      <div class="logo" onclick="go('home')">mStore GH</div>
+      <div class="logo" onclick="go('home')">
+        <img src="icon-192.png" alt="" class="logo-img" />mStore GH
+      </div>
       <input
         id="q"
         type="search"
