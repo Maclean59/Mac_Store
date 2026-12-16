@@ -1079,6 +1079,7 @@
   </head>
   <body>
     <header>
+      <button id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
       <div class="logo" onclick="go('home')">
         <img src="icon-192.png" alt="" class="logo-img" />mStore GH
       </div>
@@ -1097,6 +1098,7 @@
         🌙
       </button>
     </header>
+    <div id="promoBar"></div>
     <main id="app"></main>
     <nav id="tabs"></nav>
 
@@ -1364,9 +1366,12 @@
         if (!PART.any && (!role || role === "buyer"))
           more.push(["work", "🤝", "Work with mStore GH"]);
         if (role === "admin") more.push(["admin", "🛡️", "Admin"]);
+        more.push(["services", "🛠️", "Services"]);
         MORE = more;
-        t.push(["more", "⋯", "More"]);
-        t.push(["account", "👤", user ? "Account" : "Log in"]);
+                t.push(["account", "👤", user ? "Account" : "Log in"]);
+        t.push(...more);
+        const rank = ["home","services","orders","sell","promote","admin","ride","rides","saved","vendor","rider","work","account"];
+        t.sort((a, b) => rank.indexOf(a[0]) - rank.indexOf(b[0]));
         $("tabs").innerHTML = t
           .map(([k, i, l]) => {
             const on =
@@ -1460,6 +1465,7 @@
         JOIN = null;
         ({
           home,
+          services,
           saved,
           orders,
           sell,
@@ -2942,6 +2948,7 @@
       let adminTab = "overview";
       const ADMIN_TABS = [
         "overview",
+        "ads",
         "users",
         "plans",
         "products",
@@ -2973,6 +2980,7 @@
           disputes: adDisputes,
           partners: adPartners,
           trips: adTrips,
+          ads: adAds,
         })[adminTab]();
       }
       const adEl = () => $("ad");
@@ -4093,5 +4101,138 @@
         else go("home");
       })();
     </script>
-  </body>
+  <style>
+#promoBar a,#promoBar div{display:block;margin:8px 12px;padding:12px;border-radius:10px;background:var(--or);color:#fff;font-weight:700;text-decoration:none}
+#hb{position:fixed;right:14px;bottom:90px;z-index:999;border:0;border-radius:30px;padding:12px 16px;background:var(--green);color:#fff;font-weight:700}
+#hp{position:fixed;left:10px;right:10px;bottom:145px;max-width:420px;margin:auto;max-height:60vh;overflow:auto;z-index:999;background:#fff;color:#222;border-radius:14px;padding:14px;box-shadow:0 6px 30px #0006}
+#hp input{width:100%;box-sizing:border-box;padding:10px;margin:8px 0;font-size:16px}
+#hp a{display:block;padding:8px 0;color:#0a7a3d}
+</style>
+<button id="hb">Help</button><div id="hp" hidden></div>
+<script>
+(() => {
+  const E = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const WA = (t) => `https://wa.me/233547301130?text=${encodeURIComponent(t)}`;
+  const link = (u, t) => `<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`;
+  const load = async (kind) => (await sb.from("promos").select("*").eq("kind", kind).eq("active", true)).data || [];
+
+  load("ad").then((l) => {
+    if (!l.length) return;
+    const a = l[Math.floor(Math.random() * l.length)];
+    $("promoBar").innerHTML = /^https:/.test(a.link || "") ? link(a.link, "Sponsored: " + a.title) : `<div>Sponsored: ${E(a.title)}</div>`;
+  });
+
+  const answers = [
+    [/deliver|pick ?up/i, "We deliver in Koforidua, Accra, Kasoa and Kumasi. Pick-up is for items worth GH₵700 or more."],
+    [/pay|momo/i, "Items under GH₵700 are paid through Paystack. Above GH₵700 is pay on delivery. Orders with a promoter code are paid in the app."],
+    [/sell|seller|promot/i, "Open your account on mStore GH to apply as a seller or promoter."],
+  ];
+
+  $("hb").onclick = async () => {
+    const p = $("hp");
+    p.hidden = !p.hidden;
+    if (p.hidden) return;
+    p.innerHTML = `<b>How can we help?</b><input id="hq" placeholder="Ask or search, then press Enter"><div id="ha"></div>${link(WA("Hello mStore GH, I need help"), "Chat with us on WhatsApp")}`;
+    $("hq").onkeydown = async (e) => {
+      const q = e.target.value.trim();
+      if (e.key !== "Enter" || !q) return;
+      const hit = answers.find(([r]) => r.test(q));
+      if (hit) return ($("ha").textContent = hit[1]);
+      const { data } = await sb.from("products").select("title,price").eq("in_stock", true).ilike("title", `%${q}%`).limit(5);
+      $("ha").innerHTML = data?.length ? data.map((x) => `<div>${E(x.title)}: GH₵${E(x.price)}</div>`).join("") : link(WA(q), "No match. Send this question on WhatsApp");
+    };
+  };
+})();
+
+async function adAds() {
+  const { data, error } = await sb.from("promos").select("*").order("id", { ascending: false });
+  if (error) return (adEl().innerHTML = '<div class="box">Run promos.sql in Supabase first.</div>');
+  const E = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  adEl().innerHTML = `<div class="box"><h2>Ads</h2><select id="pk"><option value="ad">Ad</option></select> <input id="pt" placeholder="Title"> <input id="pl" placeholder="Ad link (https://…)"> <button class="act" id="pa">Add</button>${data.map((x) => `<p>${E(x.kind)}: ${E(x.title)} <button class="act sv" data-del="${x.id}">Remove</button></p>`).join("")}</div>`;
+  $("pa").onclick = async () => {
+    const title = $("pt").value.trim();
+    if (!title) return;
+    const r = await sb.from("promos").insert({ kind: $("pk").value, title, link: $("pl").value.trim() });
+    if (r.error) return alert(r.error.message);
+    adAds();
+  };
+  adEl().querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    await sb.from("promos").delete().eq("id", b.dataset.del);
+    adAds();
+  }));
+}
+</script>
+<style>
+#burger{border:0;background:transparent;color:inherit;font-size:28px;padding:4px 6px;cursor:pointer}
+#shade{position:fixed;inset:0;background:#0007;z-index:1000;opacity:0;visibility:hidden;transition:.3s}
+body nav#tabs{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(270px,80vw);max-width:none;margin:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;overflow-y:auto;z-index:1001;border-radius:0 18px 18px 0;padding:calc(18px + env(safe-area-inset-top,0px)) 10px 20px;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s}
+body nav#tabs button{flex:0 0 auto;width:100%;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;font-size:16px;padding:13px 14px;text-align:left;opacity:0;transform:translateX(-20px);transition:opacity .25s,transform .25s}
+body.menu nav#tabs{transform:none;visibility:visible}
+body.menu #shade{opacity:1;visibility:visible}
+body.menu nav#tabs button{opacity:1;transform:none}
+#hb{bottom:20px}#hp{bottom:75px}
+@media (prefers-reduced-motion:reduce){#shade,body nav#tabs,body nav#tabs button{transition:none}}
+</style>
+<div id="shade"></div>
+<script>
+(() => {
+  const set = (open) => {
+    if (open) $("tabs").querySelectorAll("button").forEach((b, i) => (b.style.transitionDelay = i * 40 + "ms"));
+    document.body.classList.toggle("menu", open);
+    $("burger").setAttribute("aria-expanded", open);
+  };
+  $("burger").onclick = () => set(true);
+  $("shade").onclick = () => set(false);
+  $("tabs").addEventListener("click", (e) => e.target.closest("button") && set(false));
+  addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+})();
+</script>
+<script>
+async function services() {
+  const E = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const me = user?.id, boss = profile?.role === "admin", can = boss || profile?.role === "seller";
+  const { data: list, error } = await sb.from("services").select("*").eq("active", true).order("id", { ascending: false });
+  if (error) return (app.innerHTML = '<div class="box">Services are not set up yet.</div>');
+  const mine = me ? (await sb.from("bookings").select("*")).data || [] : [];
+  const form = can
+    ? `<div class="box"><h2>Offer a service</h2>${[["vs", "Your business name"], ["vt", "Service"], ["vd", "Details"], ["vw", "Town"], ["vp", "Price in GH₵"], ["vm", "Pay to: MoMo or bank, number and account name"]].map(([i, l]) => `<input id="${i}" placeholder="${l}" style="width:100%;margin:4px 0">`).join("")}<button class="act" id="va">Post service</button></div>`
+    : '<div class="box">To offer a service, register as a seller.</div>';
+  const cards = list.map((x) => `<div class="box"><b>${E(x.title)}</b> · GH₵${E(x.price)}<p>${E(x.shop)}, ${E(x.town)}<br>${E(x.details)}</p>${x.provider === me || boss ? `<button class="act sv" data-off="${x.id}">Remove</button>` : ""}${x.provider !== me ? `<button class="act" data-book="${x.id}">Book</button>` : ""}</div>`).join("");
+  const btn = (b, t) => `<button class="act" data-step="${b.id}">${t}</button>`;
+  const rows = mine.map((b) => {
+    const buyer = b.buyer === me;
+    const info = buyer && b.status === "pending" ? `<br>${b.amount > 700 ? "Pay after the service is done" : "Pay now"} to: <b>${E(b.pay_to)}</b><br>` + btn(b, "I have paid") : "";
+    const act = b.status === "paid" && b.provider === me ? btn(b, "Money received") : b.status === "confirmed" && buyer ? btn(b, "Service received") : "";
+    return `<p>${E(b.title)}, GH₵${E(b.amount)}: ${E(b.status)}<br>${E(b.phone)} ${E(b.note)} ${b.reference ? "<br>Transaction ID: " + E(b.reference) : ""}${info}${act}</p>`;
+  }).join("");
+  app.innerHTML = `${rows ? `<div class="box"><h2>Bookings</h2>${rows}</div>` : ""}${cards || '<div class="box">No services yet.</div>'}${form}`;
+  const each = (k, f) => app.querySelectorAll(`[data-${k}]`).forEach((b) => (b.onclick = () => f(b.dataset[k])));
+  const check = (r) => (r.error ? alert(r.error.message) : services());
+  each("off", async (id) => check(await sb.from("services").update({ active: false }).eq("id", id)));
+  each("step", async (bid) => {
+    let txn = null;
+    if (mine.find((b) => b.id === bid).status === "pending") {
+      txn = prompt("Enter the MoMo or bank transaction ID");
+      if (!txn) return;
+    }
+    check(await sb.rpc("booking_step", { bid, txn }));
+  });
+  each("book", async (sid) => {
+    if (!user) return go("account");
+    const ph = prompt("Your phone number");
+    if (!ph) return;
+    const nt = prompt("Where and when do you need it?") || "";
+    check(await sb.rpc("book_service", { sid, ph, nt }));
+  });
+  const va = $("va");
+  if (va) va.onclick = async () => {
+    const v = (i) => $(i).value.trim();
+    if (!v("vs") || !v("vt") || !v("vm") || !(+v("vp") >= 1)) return alert("Add your business name, service, price and payment details.");
+    const r = await sb.from("services").insert({ shop: v("vs"), title: v("vt"), details: v("vd"), town: v("vw"), price: +v("vp") }).select("id").single();
+    if (r.error) return alert(r.error.message);
+    check(await sb.from("service_pay").insert({ service_id: r.data.id, pay_to: v("vm") }));
+  };
+}
+</script>
+</body>
 </html>
